@@ -19,4 +19,14 @@ class Property extends Model
         'property_type',
         'status'
     ];
+
+    protected function casts ():array
+    {
+        return [
+            'price' => 'decimal:2',
+        'area_sqft' => 'decimal:2',
+        'bedrooms' => 'integer',
+        'bathrooms' => 'integer'
+        ];
+    }
 }
