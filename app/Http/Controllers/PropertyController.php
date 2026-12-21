@@ -10,7 +10,7 @@ class PropertyController extends Controller
     //
     public function index()
     {
-        $properties = Property::all();
+        $properties = Property::orderBy('id')->paginate(15);
         return response()->json([
             "success"=>true,
             "data"=>$properties
