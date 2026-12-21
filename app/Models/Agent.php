@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 use App\Models\Property;
 
 class Agent extends Model
@@ -16,4 +17,6 @@ class Agent extends Model
         return $this->belongsToMany(Property::class)
                     ->withTimestamps();
     }
+
+   
 }

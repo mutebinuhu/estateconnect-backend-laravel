@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Agent;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 class Property extends Model
 {
@@ -39,4 +41,21 @@ class Property extends Model
         return $this->belongsToMany(Agent::class)
                 ->withTimestamps();
     }
+
+    #[Scope]
+     protected function available(Builder $query):void{
+        $query->where('status', 'available');
+    }
+    #[Scope]
+    protected function inLocation(Builder $query, string $location):void
+    {
+        $query->where('location', $location);
+    }
+
+    #[Scope]
+    protected function maxPrice(Builder $query, int $maximumPrice):void
+    {
+        $query->where('price', '<=', $maximumPrice);
+    }
+
 }
