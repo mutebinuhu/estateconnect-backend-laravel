@@ -22,8 +22,8 @@ The project builds on an earlier plain-PHP implementation, applying Laravel's fr
 - [x] Resource controllers and demonstration endpoints
 - [x] MySQL database connection
 - [x] Default database migrations
-- [ ] Property, agent, client and lead migrations
-- [ ] Eloquent models and relationships
+- [x] Property, agent, client and lead migrations
+- [x] Eloquent models and relationships
 - [ ] Persistent CRUD operations, filtering and pagination
 - [ ] Form Requests and API Resources
 
