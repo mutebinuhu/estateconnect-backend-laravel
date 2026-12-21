@@ -13,6 +13,7 @@ class Agent extends Model
     use HasFactory;
     public function properties():BelongsToMany
     {
-        return $this->belongsToMany(Property::class);
+        return $this->belongsToMany(Property::class)
+                    ->withTimestamps();
     }
 }
