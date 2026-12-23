@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 use App\Models\Property;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agent extends Model
 {
@@ -16,6 +17,10 @@ class Agent extends Model
     {
         return $this->belongsToMany(Property::class)
                     ->withTimestamps();
+    }
+    public function leads():HasMany
+    {
+        return $this->hasMany(Lead::class);
     }
 
    

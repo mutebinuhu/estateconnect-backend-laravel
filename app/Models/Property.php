@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Agent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Property extends Model
 {
     //
-    use HasFactory;
+    use HasFactory, SoftDeletes;
     protected $fillable = [ 
          'title',
         'description',
@@ -40,6 +42,10 @@ class Property extends Model
     {
         return $this->belongsToMany(Agent::class)
                 ->withTimestamps();
+    }
+    public function leads():HasMany
+    {
+        return $this->hasMany(Lead::class);
     }
 
     #[Scope]
