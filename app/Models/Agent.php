@@ -13,15 +13,20 @@ class Agent extends Model
 {
     //
     use HasFactory;
+
+     public function leads():HasMany
+    {
+        return $this->hasMany(Lead::class);
+    }
+
     public function properties():BelongsToMany
     {
         return $this->belongsToMany(Property::class)
                     ->withTimestamps();
     }
-    public function leads():HasMany
-    {
-        return $this->hasMany(Lead::class);
-    }
+
+    
+   
 
    
 }

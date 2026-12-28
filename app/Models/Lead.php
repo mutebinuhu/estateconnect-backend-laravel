@@ -10,7 +10,7 @@ class Lead extends Model
 {
     //
     use HasFactory;
-
+    protected $fillable = ["status"];
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
