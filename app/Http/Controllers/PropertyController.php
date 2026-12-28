@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePropertyRequest;
+use App\Http\Requests\UpdatePropertyRequest;
 use App\Models\Property;
 use Illuminate\Http\Request;
 
@@ -25,50 +27,30 @@ class PropertyController extends Controller
             "data"=>$property
         ]);
     }
-    public function store(Request $request)
+    public function store(StorePropertyRequest $request)
     {
-       $validated = $request->validate([
-         'title' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'location' => 'required|string|max:150',
-        'price' => 'required|numeric|min:0|max:9999999999999.99',
-        'currency' => 'sometimes|string|size:3',
-        'bedrooms' => 'sometimes|integer|min:0',
-        'bathrooms' => 'sometimes|integer|min:0',
-        'area_sqft' => 'nullable|numeric|min:0|max:99999999.99',
-        'property_type' => 'required|string|max:50',
-        'status' => 'sometimes|in:available,sold,rented'
-       ]);
-
-       $property = Property::create($validated);
+        $validated = $request->validated();
+        $property = Property::create($validated);
+        $property->refresh();
+     
        return response()->json([
             "success"=>true,
-            'data' => $property->refresh()
+            "message"=>"Property Created SuccessFully",
+            'data' => $property
          
         ], 201);
     }
 
-    public function update(Request $request, Property $property)
+    public function update(UpdatePropertyRequest $request, Property $property)
     {
-
-        
-        $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-        'description' => 'nullable|string',
-        'location' => 'sometimes|required|string|max:150',
-        'price' => 'sometimes|required|numeric|min:0|max:9999999999999.99',
-        'currency' => 'sometimes|required|string|size:3',
-        'bedrooms' => 'sometimes|required|integer|min:0',
-        'bathrooms' => 'sometimes|required|integer|min:0',
-        'area_sqft' => 'nullable|numeric|min:0|max:99999999.99',
-        'property_type' => 'sometimes|required|string|max:50',
-        'status' => 'sometimes|required|in:available,sold,rented'
-        ]);
+ 
+        $validated = $request->validated();
         $property->update($validated);
+        $property->refresh();
         return response()->json([
             "success"=>true,
              "message" => "Property Updated",
-            'data' => $property->refresh(),
+            'data' => $property
         ]);
     }
     public function destroy(Property $property)
