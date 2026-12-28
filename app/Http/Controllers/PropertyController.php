@@ -17,10 +17,10 @@ class PropertyController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(Property $property)
     {
-       $property = Property::findOrFail($id);
-       return response()->json([
+      
+        return response()->json([
             "success"=>true,
             "data"=>$property
         ]);
@@ -48,10 +48,10 @@ class PropertyController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, Property $property)
     {
 
-        $property = Property::findOrFail($id);
+        
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
         'description' => 'nullable|string',
@@ -71,9 +71,8 @@ class PropertyController extends Controller
             'data' => $property->refresh(),
         ]);
     }
-    public function destroy(int $id)
+    public function destroy(Property $property)
     {
-        $property = Property::findOrFail($id);
         $property->delete();
         return response()->noContent();
     }
