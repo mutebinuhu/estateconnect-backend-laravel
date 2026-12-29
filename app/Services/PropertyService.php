@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Contracts\NotificationInterface;
 use App\Models\Agent;
 use App\Models\Property;
+use App\Repositories\PropertyRepository;
+use App\Services\Notifications\LogNotificationService;
 use Illuminate\Validation\ValidationException;
 
 class PropertyService
@@ -11,15 +14,15 @@ class PropertyService
     /**
      * Create a new class instance.
      */
-    public function __construct()
+    public function __construct(private NotificationInterface $notification, private PropertyRepository $propertyRepository )
     {
         //
+
      
     }
     public function createProperty(array $data ): Property
     {
-        $property = Property::create($data);
-        return $property->refresh();
+        return $this->propertyRepository->create($data);
     }
 
     public function assignAgent(Property $property, Agent $agent): void
@@ -36,8 +39,16 @@ class PropertyService
                      'agent' => 'Only active agents can receive properties.'
                 ]);
             }
-        $property->agents()->syncWithoutDetaching([
+       $changes =  $property->agents()->syncWithoutDetaching([
             $agent->id
         ]);
+
+        if(!empty($changes['attached']))
+            {
+                $this->notification->send(
+                    $agent->email,
+                    "You have been assigned property: {$property->title}");
+
+            }
     }
 }

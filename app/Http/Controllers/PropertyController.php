@@ -13,6 +13,9 @@ use Symfony\Component\HttpKernel\HttpCache\Store;
 class PropertyController extends Controller
 {
     //
+    public function __construct(private PropertyService $propertyService )
+    {
+    }
     public function index()
     {
         
@@ -50,9 +53,9 @@ class PropertyController extends Controller
     }
     public function store(StorePropertyRequest $request)
     {
-        $service = new PropertyService();
         
-        $property = $service->createProperty($request->validated());
+
+        $property = $this->propertyService->createProperty($request->validated());
 
         return (new PropertyResource($property))
                 ->additional([
