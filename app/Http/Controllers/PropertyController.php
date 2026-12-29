@@ -6,6 +6,7 @@ use App\Http\Requests\StorePropertyRequest;
 use App\Http\Requests\UpdatePropertyRequest;
 use App\Http\Resources\PropertyResource;
 use App\Models\Property;
+use App\Services\PropertyService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\HttpCache\Store;
 
@@ -15,7 +16,7 @@ class PropertyController extends Controller
     public function index()
     {
         
-        $properties = Property::orderBy('id')->paginate(15);
+       /* $properties = Property::orderBy('id')->paginate(15);
         $properties->load('agents');
         
         return PropertyResource::collection($properties)
@@ -23,6 +24,15 @@ class PropertyController extends Controller
             "success"=>true,
             "message"=>"Properties Successfully Retrieved"
         ]);
+        */
+       
+             $properties = Property::available()
+                        ->inLocation("Dubai")
+                        ->maxPrice(3000000)
+                        ->orderBy('price')
+                        ->paginate(15);
+                        
+        return PropertyResource::collection($properties);
     }
 
     public function show(Property $property)
@@ -34,12 +44,16 @@ class PropertyController extends Controller
             "success"=>true,
             "message"=>"Property retrieved successfully"
         ]);
+
+  
+                        
     }
     public function store(StorePropertyRequest $request)
     {
-       
-        $property = Property::create($request->validated());
-        $property->refresh();
+        $service = new PropertyService();
+        
+        $property = $service->createProperty($request->validated());
+
         return (new PropertyResource($property))
                 ->additional([
                     'success' => true,
