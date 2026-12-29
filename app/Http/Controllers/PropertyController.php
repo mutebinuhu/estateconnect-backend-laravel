@@ -4,54 +4,62 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePropertyRequest;
 use App\Http\Requests\UpdatePropertyRequest;
+use App\Http\Resources\PropertyResource;
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\HttpCache\Store;
 
 class PropertyController extends Controller
 {
     //
     public function index()
     {
+        
         $properties = Property::orderBy('id')->paginate(15);
-        return response()->json([
+        $properties->load('agents');
+        
+        return PropertyResource::collection($properties)
+        ->additional([
             "success"=>true,
-            "data"=>$properties
+            "message"=>"Properties Successfully Retrieved"
         ]);
     }
 
     public function show(Property $property)
     {
-      
-        return response()->json([
+        //loads agents relationship
+        $property->load('agents');
+        return  (new PropertyResource($property))
+            ->additional([
             "success"=>true,
-            "data"=>$property
+            "message"=>"Property retrieved successfully"
         ]);
     }
     public function store(StorePropertyRequest $request)
     {
-        $validated = $request->validated();
-        $property = Property::create($validated);
+       
+        $property = Property::create($request->validated());
         $property->refresh();
-     
-       return response()->json([
-            "success"=>true,
-            "message"=>"Property Created SuccessFully",
-            'data' => $property
-         
-        ], 201);
+        return (new PropertyResource($property))
+                ->additional([
+                    'success' => true,
+                 'message' => 'Property created successfully'
+                ])
+                ->response()
+                ->setStatusCode(201);
     }
 
     public function update(UpdatePropertyRequest $request, Property $property)
     {
  
-        $validated = $request->validated();
-        $property->update($validated);
+        $property->update($request->validated());
         $property->refresh();
-        return response()->json([
-            "success"=>true,
-             "message" => "Property Updated",
-            'data' => $property
-        ]);
+        return (new PropertyResource($property))
+                ->additional([
+                    "success"=>true,
+                    "message"=>"Property Successfully Updated"
+                ]);
+                
     }
     public function destroy(Property $property)
     {

@@ -4,6 +4,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,4 +22,41 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function(ValidationException $e,  Request $request){
+            if($request->is("api/*"))
+                {
+                    return response()->json([
+                        "success"=>false,
+                        "message"=>"Validation Failed",
+                        "errors"=>$e->errors()
+                    ], 422);
+                }
+        });
+
+        $exceptions->render(function(NotFoundHttpException $e, Request $request){
+               if($request->is("api/*"))
+                {
+                    return response()->json([
+                        "success"=>false,
+                        "message"=>"Resource not Found",
+                        "errors"=>$e
+                    ], 404);
+                }
+        });
+
+        $exceptions->respond(function(Response $response){
+             if (
+        request()->is('api/*') &&
+        $response->getStatusCode() === 500 &&
+        !config('app.debug')
+    ) {
+        return response()->json([
+            'success' => false,
+            'message' => 'An unexpected error occurred'
+        ], 500);
+    }
+
+    return $response;
+        });
     })->create();

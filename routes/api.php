@@ -4,6 +4,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PropertyController;
 
+
+/*Route::get('/test-error', function () {
+    throw new \RuntimeException(
+        'Simulated database connection failure'
+    );
+});
+*/
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
